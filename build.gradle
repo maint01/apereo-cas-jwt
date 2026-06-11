@@ -278,7 +278,7 @@ dependencies {
      **/
     implementation "org.apereo.cas:cas-server-support-rest"
     implementation "org.apereo.cas:cas-server-support-jdbc"
-    implementation "org.mariadb.jdbc:mariadb-java-client:3.0.0"
+    implementation "org.mariadb.jdbc:mariadb-java-client:3.5.8"
     implementation "org.apereo.cas:cas-server-support-redis-ticket-registry"
     implementation "org.apereo.cas:cas-server-support-json-service-registry"
     implementation "org.apereo.cas:cas-server-support-reports"
