@@ -1,0 +1,50 @@
+{
+  "@class" : "org.apereo.cas.services.CasRegisteredService",
+  "serviceId" : "^(https|http)://(localhost|127.0.0.1|10\\.29\\.75\\..*|10\\.12\\.154\\..*)(:[0-9]+)?(/.*)?$",
+  "name" : "VCX-IT-PORTAL",
+  "id" : 1000,
+  "description" : "IT Portal - JWT service tickets",
+  "evaluationOrder" : 1,
+  "attributeReleasePolicy" : {
+    "@class" : "org.apereo.cas.services.ReturnMappedAttributeReleasePolicy",
+    "allowedAttributes" : {
+      "@class" : "java.util.TreeMap",
+      "email"              : [ "java.util.ArrayList", [ "email" ] ],
+      "user_name"          : [ "java.util.ArrayList", [ "userName" ] ],
+      "full_name"          : [ "java.util.ArrayList", [ "fullName" ] ],
+      "staff_code"         : [ "java.util.ArrayList", [ "staffCode" ] ],
+      "active"             : [ "java.util.ArrayList", [ "active" ] ],
+      "status"             : [ "java.util.ArrayList", [ "status" ] ],
+      "dept_id"            : [ "java.util.ArrayList", [ "deptId" ] ],
+      "phone_number"       : [ "java.util.ArrayList", [ "phoneNumber" ] ],
+      "user_id"            : [ "java.util.ArrayList", [ "userId" ] ]
+    }
+  },
+  "properties" : {
+    "@class" : "java.util.HashMap",
+    "jwtAsServiceTicket" : {
+      "@class" : "org.apereo.cas.services.DefaultRegisteredServiceProperty",
+      "values" : [ "java.util.HashSet", [ "true" ] ]
+    },
+    "jwtAsServiceTicketSigningKey" : {
+      "@class" : "org.apereo.cas.services.DefaultRegisteredServiceProperty",
+      "values" : [ "java.util.HashSet", [ "file:/etc/cas/config/keys/jwt_private.pem" ] ]
+    },
+    "jwtAsServiceTicketSigningAlgorithm" : {
+      "@class" : "org.apereo.cas.services.DefaultRegisteredServiceProperty",
+      "values" : [ "java.util.HashSet", [ "RS512" ] ]
+    },
+    "jwtAsServiceTicketEncryptionKey" : {
+      "@class" : "org.apereo.cas.services.DefaultRegisteredServiceProperty",
+      "values" : [ "java.util.HashSet", [ "rTT5RLfinApqzGkJtrWpPPEVMRM6W5pXHOT3dtCFh9M=" ] ]
+    },
+    "jwtAsServiceTicketEncryptionAlgorithm" : {
+      "@class" : "org.apereo.cas.services.DefaultRegisteredServiceProperty",
+      "values" : [ "java.util.HashSet", [ "dir" ] ]
+    },
+    "jwtAsServiceTicketEncryptionContentAlgorithm" : {
+      "@class" : "org.apereo.cas.services.DefaultRegisteredServiceProperty",
+      "values" : [ "java.util.HashSet", [ "A128CBC-HS256" ] ]
+    }
+  }
+}

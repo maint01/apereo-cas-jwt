@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls \"D:/00Projects/IT Portal/backend-sso\" 2>&1 || echo \"Folder empty or not found\")",
+      "Read(//d/00Projects/IT Portal/backend-sso/**)"
+    ]
+  }
+}

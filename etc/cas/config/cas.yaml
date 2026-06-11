@@ -1,0 +1,60 @@
+# Application properties that need to be
+# embedded within the web application can be included here
+server:
+  port: 8443
+  ssl:
+    enabled: true
+    key-store: file:/etc/cas/config/cas.p12
+    key-store-password: changeit
+    key-store-type: PKCS12
+
+# Spring Boot management endpoints (phải ở root, không nằm dưới cas:)
+
+cas:
+  server:
+    name: https://localhost:8443
+    prefix: ${cas.server.name}/cas
+  authn:
+    jdbc:
+      query[0]:
+        sql: "SELECT * FROM users WHERE user_name = ? AND active = 1"
+        field-password: "password"
+        principal-attribute-list:
+          - email
+          - user_name
+          - staff_code
+          - full_name
+          - active
+          - dept_id
+          - phone_number
+          - user_id
+          - status
+        url: "jdbc:mariadb://mariadb:3306/apereo_cas"
+        user: "apereo_cas"
+        password: "apereo_cas#123"
+        driver-class: "org.mariadb.jdbc.Driver"
+        password-encoder:
+          type: "BCRYPT"
+          strength: 10
+  ticket:
+    registry:
+      redis:
+        host: redis
+        port: 6379
+        password: "sadhsjkh#324skhEW"
+  logout:
+    follow-service-redirects: true
+    redirect-parameter: service
+  http-client:
+    host-name-verifier: none
+  service-registry:
+    json:
+      location: file:/etc/cas/services
+      watcher-enabled: true
+    core:
+      init-from-json: true
+  monitor:
+    endpoints:
+      endpoint:
+        defaults:
+          access: AUTHENTICATED

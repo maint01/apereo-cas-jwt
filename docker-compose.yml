@@ -1,0 +1,38 @@
+services:
+
+  # ── Redis (ticket registry) ─────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: cas-redis
+    restart: unless-stopped
+    command: redis-server --requirepass "${REDIS_PASSWORD}"
+    ports:
+      - "6379:6379"
+
+  # ── CAS Server ──────────────────────────────────────────────────────────────
+  cas:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: vcx-cas:latest
+    container_name: cas-server
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_started
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./etc/cas/config:/etc/cas/config
+      - ./etc/cas/services:/etc/cas/services
+    environment:
+      # CAS server URL (đổi khi deploy domain/server khác)
+      CAS_SERVER_NAME: "${CAS_SERVER_NAME}"
+      # MariaDB (external server)
+      CAS_AUTHN_JDBC_QUERY_0_URL: "jdbc:mariadb://${DB_HOST}:${DB_PORT}/${DB_NAME}"
+      CAS_AUTHN_JDBC_QUERY_0_USER: "${DB_USER}"
+      CAS_AUTHN_JDBC_QUERY_0_PASSWORD: "${DB_PASSWORD}"
+      # Redis (container nội bộ)
+      CAS_TICKET_REGISTRY_REDIS_HOST: "redis"
+      CAS_TICKET_REGISTRY_REDIS_PORT: "6379"
+      CAS_TICKET_REGISTRY_REDIS_PASSWORD: "${REDIS_PASSWORD}"
