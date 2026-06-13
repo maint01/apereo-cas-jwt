@@ -54,13 +54,78 @@ keytool -genkeypair -alias cas \
   -keyalg RSA -keysize 2048 \
   -keypass changeit -storepass changeit \
   -keystore etc/cas/config/cas.p12 \
-  -dname "CN=CAS_IP, OU=IT, O=VCX, C=VN" \
-  -ext "SAN=ip:CAS_IP,dns:cas.internal" \
+  -dname "CN=103.82.20.119, OU=IT, O=VCX, C=VN" \
+  -ext "SAN=ip:103.82.20.119,dns:cas.internal" \
   -storetype PKCS12 \
   -validity 3650
 ```
 
-### 1.5 Danh sách file cần chuyển lên server
+### 1.5 Tạo JWT private key
+
+JWT private key được dùng để ký token xác thực. Tạo key bằng OpenSSL:
+
+```bash
+# Tạo thư mục keys nếu chưa có
+mkdir -p etc/cas/config/keys
+
+# Tạo RSA private key (2048 bit)
+openssl genrsa -out etc/cas/config/keys/jwt_private.pem 2048
+
+# Xác nhận file được tạo
+ls -la etc/cas/config/keys/jwt_private.pem
+# Output mong đợi: -rw-r--r-- ... jwt_private.pem
+```
+
+**Lưu ý:**
+- File `jwt_private.pem` **tuyệt đối không public** — giữ bí mật hoàn toàn
+- Phải có quyền read-only cho CAS container
+- Nếu mất key này, tất cả JWT cũ sẽ không hợp lệ → user phải login lại
+
+### 1.5a Tạo JWT public key (từ private key)
+
+Public key dùng để **verify JWT** trên backend. Export từ private key:
+
+```bash
+# Export public key từ private key (format PEM)
+openssl rsa -in etc/cas/config/keys/jwt_private.pem \
+  -pubout -out etc/cas/config/keys/jwt_public.pem
+
+# Convert sang format DER (binary) để sử dụng trong Java
+openssl rsa -in etc/cas/config/keys/jwt_private.pem \
+  -pubout -outform DER -out etc/cas/config/keys/jwt_public.der
+
+# Xác nhận file được tạo
+ls -la etc/cas/config/keys/jwt_public.*
+```
+
+**Kết quả mong đợi:**
+```
+-rw-r--r-- ... jwt_public.pem    ← PEM format (text)
+-rw-r--r-- ... jwt_public.der    ← DER format (binary)
+```
+
+**Sử dụng trong backend (Java):**
+
+File `jwt_public.der` sẽ được đặt trong backend source code và dùng để verify JWT:
+
+```java
+// Load public key từ DER file
+ClassPathResource resource = new ClassPathResource("keys/jwt_public.der");
+byte[] publicKeyBytes = FileCopyUtils.copyToByteArray(resource.getInputStream());
+
+KeyFactory keyFactory = KeyFactory.getInstance("RSA");
+X509EncodedKeySpec keySpec = new X509EncodedKeySpec(publicKeyBytes);
+PublicKey publicKey = keyFactory.generatePublic(keySpec);
+
+// Dùng để verify JWT
+```
+
+**Lưu ý:**
+- File `jwt_public.der` có thể public — không bí mật, đặt vào source code backend
+- File `jwt_public.pem` là format text của public key, tùy chọn giữ lại
+- Chỉ cần `jwt_public.der` trong backend, phần còn lại không cần
+
+### 1.6 Danh sách file cần chuyển lên server
 
 ```
 cas-overlay-template-6.6/
@@ -75,7 +140,7 @@ cas-overlay-template-6.6/
     │   │   ├── cas.p12                ← cert vừa tạo ở bước 1.4
     │   │   ├── log4j2.xml
     │   │   └── keys/
-    │   │       └── jwt_private.pem
+    │   │       └── jwt_private.pem    ← key vừa tạo ở bước 1.5
     │   └── services/
     │       ├── itportal-100.json
     │       └── angular-dev-3001.json
@@ -230,10 +295,10 @@ vi ~/cas-deploy/.env
 
 ```env
 # ── CAS Server ────────────────────────────────────────────────────────────────
-CAS_SERVER_NAME=https://10.29.75.50:8443
+CAS_SERVER_NAME=https://103.82.20.119:8443
 
 # ── MariaDB (server DB) ───────────────────────────────────────────────────────
-DB_HOST=10.29.75.100          # ← IP server MariaDB
+DB_HOST=103.82.20.119          # ← IP server MariaDB
 DB_PORT=3306
 DB_NAME=apereo_cas
 DB_USER=apereo_cas

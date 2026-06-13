@@ -12,7 +12,7 @@ server:
 
 cas:
   server:
-    name: https://localhost:8443
+    name: https://103.82.20.119:8443
     prefix: ${cas.server.name}/cas
   authn:
     jdbc:
@@ -29,7 +29,7 @@ cas:
           - phone_number
           - user_id
           - status
-        url: "jdbc:mariadb://mariadb:3306/apereo_cas"
+        url: "jdbc:mariadb://103.82.20.119:3306/apereo_cas"
         user: "apereo_cas"
         password: "apereo_cas#123"
         driver-class: "org.mariadb.jdbc.Driver"
